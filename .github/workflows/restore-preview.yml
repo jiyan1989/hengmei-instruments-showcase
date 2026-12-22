@@ -1,0 +1,28 @@
+name: Apply full visual preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and restore public frontend
+        run: |
+          test -f docs/index.html
+          echo '1c1c5619383de85faaac8acf711e8e65438d5119ae2e85470ec72f5e55fe4199  hengmei-preview-update.zip' | sha256sum -c -
+          unzip -oq hengmei-preview-update.zip -d docs
+          test -f docs/contact.html
+          test -f docs/industries/distributors.html
+          test ! -f docs/admin.html
+          ! grep -q '/api/enquiries' docs/app.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs
+          git rm hengmei-preview-update.zip
+          git commit -m 'Restore original frontend with safe preview-only interactions'
+          git push origin HEAD:main
