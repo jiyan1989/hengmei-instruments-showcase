@@ -1,0 +1,30 @@
+name: Materialize static showcase
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/materialize.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract public archive
+        shell: bash
+        run: |
+          if [ -e docs/index.html ]; then exit 0; fi
+          cat site.part-00 site.part-01 > /tmp/showcase.zip
+          echo '15fdb33fd864f91d485ad18c0e38426f6eb15280f19a24680a52856d7d491432  /tmp/showcase.zip' | sha256sum -c -
+          mkdir docs
+          unzip -q /tmp/showcase.zip -d docs
+          test -f docs/index.html
+          test -f docs/.nojekyll
+          test ! -f docs/admin.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs
+          git rm site.part-00 site.part-01
+          git commit -m 'Extract editable public static site into docs'
+          git push origin HEAD:main
