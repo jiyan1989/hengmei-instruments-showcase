@@ -1,0 +1,1 @@
+HENGMEI visual preview, 2026-12-22. Original public frontend v16; inquiry, email and account actions are simulated or disabled. No customer records are collected here.
